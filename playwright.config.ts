@@ -1,6 +1,16 @@
 import { defineConfig, devices } from '@playwright/test';
 
 /**
+ * Corporate HTTP(S)_PROXY is set on this machine and its NO_PROXY uses `127.*`,
+ * which Node/Playwright don't understand. Without this, webServer readiness
+ * checks and API requests to 127.0.0.1 go through the proxy and get a 503.
+ */
+const loopback = 'localhost,127.0.0.1,::1';
+for (const key of ['NO_PROXY', 'no_proxy'] as const) {
+  process.env[key] = process.env[key] ? `${loopback},${process.env[key]}` : loopback;
+}
+
+/**
  * Read environment variables from file.
  * https://github.com/motdotla/dotenv
  */
