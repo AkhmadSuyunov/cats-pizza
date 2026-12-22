@@ -1,0 +1,91 @@
+name: CI
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Lint, build, backend unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # Только тесты: в src/ есть давние ошибки react-refresh/only-export-components
+      - name: Lint tests
+        run: npx eslint tests
+      - name: Build (tsc + vite)
+        run: npm run build
+      - name: Backend unit tests
+        run: node --test server/app.test.mjs
+
+  e2e:
+    name: Playwright e2e + API
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # Официальный образ с браузерами и системными зависимостями. Версия образа
+    # должна совпадать с @playwright/test в package-lock.json — обновлять вместе.
+    container:
+      image: mcr.microsoft.com/playwright:v1.60.0-noble
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # Playwright сам поднимает бэкенд (3001) и Vite (5173); CI=true → retries 2, workers 1
+      - name: Run Playwright tests
+        run: npx playwright test
+      - name: Upload HTML report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 14
+      - name: Upload traces of failed tests
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: test-results/
+          retention-days: 7
+
+  publish-report:
+    name: Publish report to GitHub Pages
+    # Только для main: отчёт последнего прогона на https://<user>.github.io/<repo>/
+    if: ${{ github.ref == 'refs/heads/main' && github.event_name == 'push' && !cancelled() }}
+    needs: e2e
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: playwright-report
+      - id: deploy
+        uses: actions/deploy-pages@v4

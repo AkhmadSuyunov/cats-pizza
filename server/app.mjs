@@ -229,7 +229,17 @@ export const createJsonDataStore = ({
 
   const writeDb = async () => {
     ensureDbShape();
-    await db.write();
+    // On Windows the atomic rename (.db.json.tmp -> db.json) can transiently fail with
+    // EPERM/EBUSY when another process (file watcher, antivirus, indexer) has db.json open.
+    for (let attempt = 1; ; attempt++) {
+      try {
+        await db.write();
+        return;
+      } catch (err) {
+        if (!['EPERM', 'EBUSY', 'EACCES'].includes(err?.code) || attempt >= 10) throw err;
+        await new Promise((resolve) => setTimeout(resolve, 20 * attempt));
+      }
+    }
   };
 
   const findCartRecord = (ownerType, ownerId) =>
