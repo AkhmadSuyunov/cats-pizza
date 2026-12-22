@@ -38,6 +38,10 @@ jobs:
     name: Playwright e2e + API
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # Официальный образ с браузерами и системными зависимостями. Версия образа
+    # должна совпадать с @playwright/test в package-lock.json — обновлять вместе.
+    container:
+      image: mcr.microsoft.com/playwright:v1.60.0-noble
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -45,8 +49,6 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Install Chromium
-        run: npx playwright install --with-deps chromium
       # Playwright сам поднимает бэкенд (3001) и Vite (5173); CI=true → retries 2, workers 1
       - name: Run Playwright tests
         run: npx playwright test
