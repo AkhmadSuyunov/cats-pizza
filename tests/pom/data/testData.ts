@@ -1,3 +1,6 @@
+/** Состояние авторизованного браузера, которое сохраняет tests/auth.setup.ts. */
+export const AUTH_FILE = 'playwright/.auth/user.json';
+
 export const testUsers = {
   existing: { email: 'john@test.com', password: 'test123' },
 };

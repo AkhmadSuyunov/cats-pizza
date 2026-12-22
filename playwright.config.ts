@@ -42,9 +42,13 @@ export default defineConfig({
 
   /* Configure projects for major browsers */
   projects: [
+    // Логин под testUsers.existing и сохранение storageState в playwright/.auth/user.json
+    { name: 'setup', testMatch: /.*\.setup\.ts/ },
     {
       name: 'chromium',
       use: { ...devices['Desktop Chrome'] },
+      // По умолчанию тесты гостевые; авторизованные подключают test.use({ storageState: AUTH_FILE })
+      dependencies: ['setup'],
     },
 
     /* Test against mobile viewports. */

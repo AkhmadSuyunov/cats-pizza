@@ -1,4 +1,5 @@
 import { expect, type Page } from '@playwright/test';
+import { waitForInitialRequests } from './HomePage';
 
 export class CartPage {
   constructor(private page: Page) {
@@ -19,6 +20,7 @@ export class CartPage {
 
   async open() {
     await this.page.goto('/cart');
+    await waitForInitialRequests(this.page);
   }
 
   async increase(index = 0) {

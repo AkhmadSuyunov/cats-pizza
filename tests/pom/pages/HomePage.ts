@@ -6,6 +6,15 @@ export type CatOptions = {
   extras?: Array<'Игрушка' | 'Когтеточка' | 'Лежанка' | 'Страховка на год'>;
 };
 
+/**
+ * Ждёт завершения стартовых запросов страницы. Гостевой cookie guestSessionId выдаётся
+ * ответом на GET /api/cart, а в dev (StrictMode) таких запросов при загрузке два.
+ * Если добавить товар раньше, сервер заведёт новую гостевую сессию и товар «потеряется».
+ */
+export async function waitForInitialRequests(page: Page) {
+  await page.waitForLoadState('networkidle');
+}
+
 export class HomePage {
   constructor(private page: Page) {
     this.page = page;
@@ -21,6 +30,7 @@ export class HomePage {
 
   async open() {
     await this.page.goto('');
+    await waitForInitialRequests(this.page);
   }
 
   async getCatName(index = 0): Promise<string> {
