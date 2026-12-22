@@ -1,4 +1,5 @@
 import { expect, type Page } from '@playwright/test';
+import { attachScreenshot } from '../utils/screenshot';
 
 export type Address = {
   city: string;
@@ -43,8 +44,10 @@ export class CheckoutPage {
   }
 
   async submit() {
+    await attachScreenshot(this.page, 'Оформление: адрес заполнен');
     await this.approve();
-    await expect(this.page.getByTestId('modalTitle')).toHaveText('Оформление доставки');
+    await expect(this.page.getByTestId('closeSubmittedModalButton')).toBeVisible();
+    await attachScreenshot(this.page, 'Оформление: заказ оформлен');
     await this.closeSubmitted();
   }
 
@@ -52,10 +55,12 @@ export class CheckoutPage {
     const intro = this.page.locator('.modal .page-intro');
     await expect(intro).toContainText(`Котиков в заказе: ${count}`);
     await expect(intro).toContainText(`${total.toFixed(2)} ₽`);
+    await attachScreenshot(this.page, 'Оформление: сводка заказа');
   }
 
   async assertError(message: string) {
     await expect(this.page.locator('.modal .page-card__error')).toHaveText(message);
+    await attachScreenshot(this.page, 'Оформление: ошибка валидации');
   }
 
   async assertSubmitted(texts: string[]) {
@@ -63,5 +68,6 @@ export class CheckoutPage {
     for (const text of texts) {
       await expect(this.page.locator('.modal')).toContainText(text);
     }
+    await attachScreenshot(this.page, 'Оформление: подтверждение заказа');
   }
 }

@@ -42,7 +42,8 @@
 
 ```
 tests/
-├── auth.setup.ts             # setup-проект: вход под john@test.com, сохранение storageState
+├── setup/
+│   └── auth.setup.ts         # setup-проект: вход под john@test.com, сохранение storageState
 ├── fixtures/
 │   └── app.fixture.ts        # расширенный test: page objects, API-клиент, тестовые пользователи
 └── pom/
@@ -51,6 +52,8 @@ tests/
     │   └── CleanUpApi.ts     # очистка данных: удаление пользователя / заказов по email
     ├── data/
     │   └── testData.ts       # тестовые пользователи, адрес, цена доп. опции, генератор email
+    ├── utils/
+    │   └── screenshot.ts     # attachScreenshot(): скриншот шага во вложения отчёта
     ├── pages/                # Page Object Model
     │   ├── HomePage.ts       # каталог, карточки, модальное окно котика, бейдж и шторка корзины
     │   ├── CartPage.ts       # страница /cart: количество, удаление, очистка, итог
@@ -65,6 +68,11 @@ tests/
 - Локаторы — прежде всего `data-testId`, затем роли и подписи (`getByRole`, `getByLabel`).
 - Цены в проверках не хардкодятся: они считываются с карточки котика, поэтому тесты не ломаются при изменении цен.
 - Каждый тест создаёт свои данные и удаляет их, поэтому тесты независимы и выполняются параллельно.
+
+Скриншоты (смотреть в HTML-отчёте: `npx playwright show-report` → тест → Attachments):
+- в конце каждого UI-теста автоматически снимается вся страница (`screenshot: { mode: 'on', fullPage: true }` в `playwright.config.ts`), для API-тестов скриншотов нет;
+- на ключевых проверках page objects (каталог, итог корзины, сводка и подтверждение заказа, ошибки форм, вход, «Мои заказы») — именованные скриншоты через `attachScreenshot()`;
+- для упавших тестов дополнительно сохраняется трейс (`trace: 'retain-on-failure'`).
 
 ## Фикстуры и тестовые данные
 
@@ -81,7 +89,7 @@ tests/
 
 ### Setup-проект авторизации
 
-В [`playwright.config.ts`](../playwright.config.ts) есть проект `setup` (файл [`auth.setup.ts`](auth.setup.ts), тест `authenticate as existing user`). Проект `chromium` зависит от него (`dependencies: ['setup']`), поэтому setup выполняется первым при каждом прогоне:
+В [`playwright.config.ts`](../playwright.config.ts) есть проект `setup` (файл [`setup/auth.setup.ts`](setup/auth.setup.ts), тест `authenticate as existing user`). Проект `chromium` зависит от него (`dependencies: ['setup']`), поэтому setup выполняется первым при каждом прогоне:
 
 1. Открывает главную, входит под `testUsers.existing` через окно авторизации, проверяет кнопку «Выйти».
 2. Сохраняет состояние браузера (`localStorage['auth']` с токеном и cookies) в `playwright/.auth/user.json`. Путь — константа `AUTH_FILE` в `testData.ts`; файл в `.gitignore`.

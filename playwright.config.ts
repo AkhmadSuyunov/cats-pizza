@@ -37,7 +37,10 @@ export default defineConfig({
   use: {
     /* Base URL to use in actions like `await page.goto('')`. */
     baseURL: 'http://127.0.0.1:5173',
-    /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
+    /* Скриншот всей страницы в конце каждого UI-теста (успешного и упавшего) — в HTML-отчёте */
+    screenshot: { mode: 'on', fullPage: true },
+    /* Трейс (шаги, DOM-снимки, сеть) только для упавших тестов */
+    trace: 'retain-on-failure',
   },
 
   /* Configure projects for major browsers */

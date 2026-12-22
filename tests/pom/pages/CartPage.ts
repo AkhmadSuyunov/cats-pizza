@@ -1,5 +1,6 @@
 import { expect, type Page } from '@playwright/test';
 import { waitForInitialRequests } from './HomePage';
+import { attachScreenshot } from '../utils/screenshot';
 
 export class CartPage {
   constructor(private page: Page) {
@@ -55,6 +56,7 @@ export class CartPage {
     await expect(this.page.locator('.cart-summary__total strong')).toHaveText(
       `${total.toFixed(2)} ₽`,
     );
+    await attachScreenshot(this.page, `Корзина: итог ${total.toFixed(2)} ₽`);
   }
 
   async assertEmpty() {
@@ -62,6 +64,7 @@ export class CartPage {
       this.page.getByText('Корзина пуста. Добавьте котика с главной страницы.'),
     ).toBeVisible();
     await expect(this.items).toHaveCount(0);
+    await attachScreenshot(this.page, 'Корзина: пусто');
   }
 
   async assertItemOptions(index: number, options: { fur: string; activity: string; extras?: string[] }) {

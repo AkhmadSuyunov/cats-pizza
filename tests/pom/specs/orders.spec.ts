@@ -21,7 +21,7 @@ test.describe('Orders', () => {
   });
 
   test.describe('with saved session', () => {
-    // Сессия testUsers.existing из setup-проекта (tests/auth.setup.ts)
+    // Сессия testUsers.existing из setup-проекта (tests/setup/auth.setup.ts)
     test.use({ storageState: AUTH_FILE });
 
     test('Make order after login', async ({ homePage, authPage, checkoutPage, ordersPage }) => {

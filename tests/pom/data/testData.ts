@@ -1,4 +1,4 @@
-/** Состояние авторизованного браузера, которое сохраняет tests/auth.setup.ts. */
+/** Состояние авторизованного браузера, которое сохраняет tests/setup/auth.setup.ts. */
 export const AUTH_FILE = 'playwright/.auth/user.json';
 
 export const testUsers = {

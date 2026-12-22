@@ -1,4 +1,5 @@
 import { expect, type Page } from '@playwright/test';
+import { attachScreenshot } from '../utils/screenshot';
 
 export type CatOptions = {
   fur?: 'Короткая' | 'Средняя' | 'Длинная';
@@ -97,6 +98,7 @@ export class HomePage {
     const cards = this.page.getByTestId(/catCard_/);
     await expect(cards.first()).toBeVisible();
     await expect(cards).toHaveCount(9);
+    await attachScreenshot(this.page, 'Каталог: карточки котиков');
   }
 
   async assertCartBadgeCount(count: number) {
@@ -111,6 +113,7 @@ export class HomePage {
     await expect(this.catModal.locator('.cat-modal__price strong')).toHaveText(
       `${total.toFixed(2)} ₽`,
     );
+    await attachScreenshot(this.page, `Окно котика: итого ${total.toFixed(2)} ₽`);
   }
 
   async assertCartDrawerEmpty() {
@@ -120,5 +123,6 @@ export class HomePage {
   async assertCartPageOpened() {
     await expect(this.page).toHaveURL(/\/cart$/);
     await expect(this.page.getByRole('heading', { name: 'Корзина' })).toBeVisible();
+    await attachScreenshot(this.page, 'Страница корзины');
   }
 }

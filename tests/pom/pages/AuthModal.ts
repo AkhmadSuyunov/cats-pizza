@@ -1,4 +1,5 @@
 import { expect, type Page } from '@playwright/test';
+import { attachScreenshot } from '../utils/screenshot';
 
 export class AuthModal {
   constructor(private page: Page) {
@@ -35,6 +36,7 @@ export class AuthModal {
 
   async assertSignedIn() {
     await expect(this.page.getByTestId('signOutButton')).toBeVisible();
+    await attachScreenshot(this.page, 'Авторизация: пользователь вошёл');
   }
 
   async assertSignedOut() {
@@ -48,5 +50,6 @@ export class AuthModal {
 
   async assertError(message: string) {
     await expect(this.page.locator('.modal .page-card__error')).toHaveText(message);
+    await attachScreenshot(this.page, 'Авторизация: ошибка формы');
   }
 }

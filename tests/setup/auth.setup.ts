@@ -1,7 +1,7 @@
 import { test as setup } from '@playwright/test';
-import { HomePage } from './pom/pages/HomePage';
-import { AuthModal } from './pom/pages/AuthModal';
-import { AUTH_FILE, testUsers } from './pom/data/testData';
+import { HomePage } from '../pom/pages/HomePage';
+import { AuthModal } from '../pom/pages/AuthModal';
+import { AUTH_FILE, testUsers } from '../pom/data/testData';
 
 /**
  * Setup-проект: один раз входит под testUsers.existing через UI и сохраняет
