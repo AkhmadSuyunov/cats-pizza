@@ -5,6 +5,7 @@
 ## Содержание
 
 - [Запуск](#запуск)
+- [CI/CD (GitHub Actions)](#cicd-github-actions)
 - [Структура](#структура)
 - [Фикстуры и тестовые данные](#фикстуры-и-тестовые-данные)
 - [Тест-кейсы](#тест-кейсы)
@@ -37,6 +38,43 @@
 Серверы поднимать вручную не нужно: Playwright сам запускает бэкенд (`npm run dev:server`, порт **3001**) и фронтенд Vite (порт **5173**). Если они уже запущены, используются существующие (кроме CI).
 
 > **Прокси.** На машинах с корпоративным `HTTP_PROXY` запросы к `127.0.0.1` могут уходить в прокси и получать `503`. В [`playwright.config.ts`](../playwright.config.ts) `localhost`, `127.0.0.1` и `::1` автоматически добавляются в `NO_PROXY`, поэтому дополнительная настройка не нужна.
+
+## CI/CD (GitHub Actions)
+
+Пайплайн: [`.github/workflows/ci.yml`](../.github/workflows/ci.yml). Прогоны: [Actions](https://github.com/AkhmadSuyunov/cats-pizza/actions). Отчёт последнего прогона в `main`: https://akhmadsuyunov.github.io/cats-pizza/
+
+**Когда запускается:** push в любую ветку, pull request в `main`, вручную (Actions → CI → Run workflow). Новый push в ту же ветку отменяет незавершённый прогон.
+
+| Задача | Когда | Что делает |
+|---|---|---|
+| `checks` — Lint, build, backend unit tests | всегда | `npx eslint tests` → `npm run build` (tsc + vite) → `node --test server/app.test.mjs` |
+| `e2e` — Playwright e2e + API | всегда | В контейнере `mcr.microsoft.com/playwright:v1.60.0-noble`: `npm ci` → `npx playwright test` (setup + все спеки). Артефакты: `playwright-report` (14 дней), `test-results` с трейсами — только при падении (7 дней) |
+| `publish-report` — Publish report to GitHub Pages | только push в `main`, после `e2e` | Публикует HTML-отчёт на GitHub Pages (в т.ч. если тесты упали — отчёт показывает, что именно) |
+
+**Отличия прогона в CI от локального** (задаются переменной `CI=true`, см. [`playwright.config.ts`](../playwright.config.ts)):
+- `retries: 2` — упавший тест перезапускается до 2 раз и помечается как flaky, если прошёл;
+- `workers: 1` — тесты идут последовательно;
+- `forbidOnly` — забытый `test.only` валит прогон;
+- серверы всегда поднимаются заново (`reuseExistingServer: false`);
+- база `server-data/db.json` пустая: создаётся из `server/seeds/users.json`, а `john@test.com` регистрирует setup-проект.
+
+**Где смотреть результат:**
+- статус — значок у коммита / в PR, вкладка **Actions**;
+- отчёт ветки — прогон → **Artifacts** → `playwright-report` → распаковать → `npx playwright show-report <папка>`;
+- трейс упавшего теста — артефакт `test-results` → `npx playwright show-trace <test>/trace.zip` (или https://trace.playwright.dev);
+- отчёт `main` — GitHub Pages (ссылка выше; страница публичная).
+
+**Сопровождение:**
+- при обновлении `@playwright/test` меняйте тег образа `mcr.microsoft.com/playwright:v<версия>-noble` в `ci.yml` на ту же версию — иначе версии браузеров не совпадут;
+- lint в CI проверяет только `tests/`: в `src/` есть давние ошибки `react-refresh/only-export-components`. После их исправления замените шаг на `npm run lint`;
+- Pages включены с источником «GitHub Actions» (Settings → Pages);
+- деплой самого приложения (Express + lowdb) пайплайн не делает.
+
+**Локально как в CI** (на чистой базе — сохраните свою `server-data/db.json` и уберите её на время прогона):
+
+```bash
+CI=true npx playwright test
+```
 
 ## Структура
 
